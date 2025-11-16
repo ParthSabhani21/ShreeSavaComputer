@@ -1,5 +1,5 @@
 import { useEffect } from 'react';
-import logo from 'figma:asset/863f8a3485e064c8b2ba6a3870a18d9bb86d6a7d.png';
+import logo from './assets/ShreeSava.png';
 
 export function FavIcon() {
   useEffect(() => {

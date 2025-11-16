@@ -1,5 +1,6 @@
-import logo from 'figma:asset/863f8a3485e064c8b2ba6a3870a18d9bb86d6a7d.png';
+
 import { Mail, Phone, MapPin, Printer, Wrench, Settings, Clock, Shield, Award, Users, HeadphonesIcon, BadgeCheck } from 'lucide-react';
+import logo from '../assets/ShreeSava.png';
 
 // All site configuration in one place
 export const siteConfig = {

@@ -1,7 +1,7 @@
 import { motion } from 'motion/react';
 import { Button } from './ui/button';
 import { Printer, CheckCircle2, ArrowRight } from 'lucide-react';
-import { ImageWithFallback } from './figma/ImageWithFallback';
+import { ImageWithFallback } from './Image/ImageWithFallback';
 import { AnimatedCounter } from './AnimatedCounter';
 import { siteConfig } from '../config/siteData';
 

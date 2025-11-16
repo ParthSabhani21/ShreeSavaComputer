@@ -1,6 +1,6 @@
 import { motion } from 'motion/react';
 import { CheckCircle2 } from 'lucide-react';
-import { ImageWithFallback } from './figma/ImageWithFallback';
+import { ImageWithFallback } from './Image/ImageWithFallback';
 import { AnimatedCounter } from './AnimatedCounter';
 import { siteConfig } from '../config/siteData';
 

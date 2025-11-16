@@ -1,5 +1,5 @@
 import { motion } from 'motion/react';
-import { ImageWithFallback } from './figma/ImageWithFallback';
+import { ImageWithFallback } from './Image/ImageWithFallback';
 import { siteConfig } from '../config/siteData';
 
 export function WhyChooseUs() {

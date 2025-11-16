@@ -1,95 +1,88 @@
-import { useState } from 'react';
-import { motion } from 'motion/react';
-import { Button } from './ui/button';
-import { Input } from './ui/input';
-import { Textarea } from './ui/textarea';
-import { Card } from './ui/card';
-import { Mail, Phone, MapPin, Send } from 'lucide-react';
-import { toast } from 'sonner@2.0.3';
-import { siteConfig } from '../config/siteData';
+import { useState } from "react";
+import { motion } from "motion/react";
+import { Button } from "./ui/button";
+import { Input } from "./ui/input";
+import { Textarea } from "./ui/textarea";
+import { Card } from "./ui/card";
+import { Mail, Phone, MapPin, Send } from "lucide-react";
+import { toast } from "sonner";
+import { siteConfig } from "../config/siteData";
 
 export function ContactForm() {
   const [formData, setFormData] = useState({
-    name: '',
-    email: '',
-    phone: '',
-    feedback: '',
+    name: "",
+    email: "",
+    phone: "",
+    feedback: "",
   });
-  const [emailError, setEmailError] = useState('');
+
+  const [emailError, setEmailError] = useState("");
 
   const validateEmail = (email: string) => {
-    // Basic email validation regex
     const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
     return emailRegex.test(email);
   };
 
-  const handleSubmit = (e: React.FormEvent) => {
-    e.preventDefault();
-    
-    // Validate email
-    if (!validateEmail(formData.email)) {
-      setEmailError('Please enter a valid email address');
-      toast.error('Please enter a valid email address');
-      return;
-    }
-
-    // Create mailto link with pre-filled information
-    const subject = encodeURIComponent(`${formData.name} - Feedback from Website`);
-    const body = encodeURIComponent(
-      `Name: ${formData.name}\n` +
-      `Email: ${formData.email}\n` +
-      `Phone: ${formData.phone || 'Not provided'}\n\n` +
-      `Message:\n${formData.feedback}`
-    );
-    
-    const mailtoLink = `mailto:${siteConfig.contact.email}?subject=${subject}&body=${body}`;
-    
-    // Open user's email client
-    window.location.href = mailtoLink;
-    
-    // Show success message
-    toast.success(siteConfig.contactForm.successMessage);
-    
-    // Reset form
-    setFormData({ name: '', email: '', phone: '', feedback: '' });
-    setEmailError('');
-  };
-
   const handleChange = (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {
     const { name, value } = e.target;
-    setFormData({
-      ...formData,
-      [name]: value,
-    });
-    
-    // Clear email error when user starts typing
-    if (name === 'email' && emailError) {
-      setEmailError('');
+    setFormData({ ...formData, [name]: value });
+
+    if (name === "email" && emailError) {
+      setEmailError("");
     }
   };
 
   const handleEmailBlur = () => {
     if (formData.email && !validateEmail(formData.email)) {
-      setEmailError('Please enter a valid email address');
+      setEmailError("Please enter a valid email address");
+    }
+  };
+
+  const handleSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+
+    if (!validateEmail(formData.email)) {
+      setEmailError("Please enter a valid email address");
+      toast.error("Please enter a valid email address");
+      return;
+    }
+
+    const feedbackData = {
+      name: formData.name,
+      email: formData.email,
+      phone: formData.phone,
+      feedback: formData.feedback,
+    };
+
+    try {
+      const response = await fetch("http://localhost:5000/send-feedback", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(feedbackData),
+      });
+
+      const data = await response.json();
+
+      if (data.success) {
+        toast.success(
+          `Thank you, ${formData.name}! Your feedback has been received. 🌟\nWe appreciate your time and hope you have a wonderful day!`
+        );
+
+        setFormData({ name: "", email: "", phone: "", feedback: "" });
+        setEmailError("");
+      } else {
+        toast.error(data.message || "Something went wrong.");
+      }
+    } catch (error) {
+      console.error(error);
+      toast.error("Failed to send feedback. Please try again later.");
     }
   };
 
   const contactInfo = [
-    {
-      icon: Phone,
-      title: 'Phone',
-      details: [siteConfig.contact.phone],
-    },
-    {
-      icon: Mail,
-      title: 'Email',
-      details: [siteConfig.contact.email],
-    },
-    {
-      icon: MapPin,
-      title: 'Location',
-      details: [siteConfig.contact.location],
-    },
+    { icon: Phone, title: "Phone", details: [siteConfig.contact.phone] },
+    { icon: Mail, title: "Email", details: [siteConfig.contact.email] },
+    { icon: MapPin, title: "Location", details: [siteConfig.contact.location] },
   ];
 
   return (
@@ -101,20 +94,20 @@ export function ContactForm() {
           viewport={{ once: true }}
           className="text-center mb-8 sm:mb-10 md:mb-12"
         >
-          <h2 className="mb-3 md:mb-4 text-3xl sm:text-4xl md:text-5xl" style={{ fontFamily: 'Teko, sans-serif', fontWeight: 600 }}>{siteConfig.contactForm.title}</h2>
+          <h2 className="mb-3 md:mb-4 text-3xl sm:text-4xl md:text-5xl" style={{ fontFamily: "Teko, sans-serif", fontWeight: 600 }}>
+            {siteConfig.contactForm.title}
+          </h2>
           <p className="text-base sm:text-lg text-gray-600 max-w-2xl mx-auto px-4">
             {siteConfig.contactForm.subtitle}
           </p>
         </motion.div>
 
         <div className="grid grid-cols-1 md:grid-cols-2 gap-6 md:gap-8 max-w-6xl mx-auto">
-          <motion.div
-            initial={{ opacity: 0, x: -50 }}
-            whileInView={{ opacity: 1, x: 0 }}
-            viewport={{ once: true }}
-          >
+          <motion.div initial={{ opacity: 0, x: -50 }} whileInView={{ opacity: 1, x: 0 }} viewport={{ once: true }}>
             <Card className="p-6 sm:p-8">
-              <h3 className="text-xl sm:text-2xl mb-4 sm:mb-6" style={{ fontFamily: 'Teko, sans-serif', fontWeight: 600 }}>{siteConfig.contactForm.formTitle}</h3>
+              <h3 className="text-xl sm:text-2xl mb-4 sm:mb-6" style={{ fontFamily: "Teko, sans-serif", fontWeight: 600 }}>
+                {siteConfig.contactForm.formTitle}
+              </h3>
               <form onSubmit={handleSubmit} className="space-y-4">
                 <div>
                   <label htmlFor="name" className="block text-sm mb-2">
@@ -189,13 +182,11 @@ export function ContactForm() {
             </Card>
           </motion.div>
 
-          <motion.div
-            initial={{ opacity: 0, x: 50 }}
-            whileInView={{ opacity: 1, x: 0 }}
-            viewport={{ once: true }}
-          >
+          <motion.div initial={{ opacity: 0, x: 50 }} whileInView={{ opacity: 1, x: 0 }} viewport={{ once: true }}>
             <Card className="p-6 sm:p-8 h-full">
-              <h3 className="text-xl sm:text-2xl mb-4 sm:mb-6" style={{ fontFamily: 'Teko, sans-serif', fontWeight: 600 }}>Contact Information</h3>
+              <h3 className="text-xl sm:text-2xl mb-4 sm:mb-6" style={{ fontFamily: "Teko, sans-serif", fontWeight: 600 }}>
+                Contact Information
+              </h3>
               <div className="space-y-4 sm:space-y-6">
                 {contactInfo.map((info, index) => {
                   const Icon = info.icon;
@@ -212,7 +203,9 @@ export function ContactForm() {
                         <Icon className="text-red-600" size={20} />
                       </div>
                       <div className="flex-1 min-w-0">
-                        <p className="mb-1 sm:mb-2 text-sm sm:text-base" style={{ fontFamily: 'Teko, sans-serif', fontWeight: 600 }}>{info.title}</p>
+                        <p className="mb-1 sm:mb-2 text-sm sm:text-base" style={{ fontFamily: "Teko, sans-serif", fontWeight: 600 }}>
+                          {info.title}
+                        </p>
                         {info.details.map((detail) => (
                           <p key={detail} className="text-gray-600 text-xs sm:text-sm break-words">
                             {detail}
